@@ -16,7 +16,7 @@ library(RColorBrewer)
 library(ggplot2)
 getwd()
 data = read_excel("Walmart Retail Dataset.xlsx")
-View(data)
+if (interactive()) View(data)
 str(data)
 head(data)
 ```
@@ -24,7 +24,7 @@ head(data)
 ```{r}
 data$`Customer Age`[is.na(data$`Customer Age`)]= mean(data$`Customer Age`,na.rm = T)
 data$`Product Base Margin`[is.na(data$`Product Base Margin`)]=mean(data$`Product Base Margin`,na.rm = T)
-View(data)
+if (interactive()) View(data)
 ```
 
 ## CUSTOMER SEGMENT
