@@ -43,7 +43,7 @@ summary(CS_REGION)
 ```
 
 **Performed chi-sq test between Customer Segment and other variables.**
-**Inference drawn is that all the fields are independent.**
+**Interpretation:** Assess the reported p-values and expected cell counts. Failure to reject independence does not establish independence.
 
 
 ## ORDER_PRIORITY
@@ -60,7 +60,7 @@ OP_REGION = table(data$`Order Priority`,data$Region)
 summary(OP_REGION)
 ```
 
-**Inference drawn is that all the fields are independent.**
+**Interpretation:** Assess the reported p-values and expected cell counts. Failure to reject independence does not establish independence.
 
 
 ## PRODUCT CATEGORY
@@ -75,7 +75,7 @@ PC_REGION = table(data$`Product Category`,data$Region)
 summary(PC_REGION)
 ```
 
-**Inference : The first three variables are dependent while region is independent of field product category.**
+**Interpretation:** These are exploratory association tests; check expected counts and adjust for multiple comparisons before drawing conclusions.
 
 
 ## PRODUCT CONTAINER
@@ -88,7 +88,7 @@ PCON_SM = table(data$`Product Container`,data$`Ship Mode`)
 summary(PCON_SM)
 ```
 
-**Inference : Fields are dependent of each other.**
+**Interpretation:** Assess evidence of association using the test output, not causal dependence.
 
 
 ## PRODUCT SUB-CATEGORY
@@ -101,17 +101,17 @@ SM_REGION = table(data$`Ship Mode`,data$Region)
 summary(SM_REGION)
 ```
 
-**Inference : Fields are independent of each other.**
+**Interpretation:** Nonsignificant tests do not establish independence.
 
 
 ## CORRELATION_TEST
 ## SALES
 ```{r}
-cor(data$Sales,data$Discount)
-cor(data$Sales,data$`Order Quantity`)
-cor(data$Sales,data$Profit)
-cor(data$Sales,data$`Shipping Cost`)
-cor(data$Sales,data$`Product Base Margin`)
+cor(data$Sales,data$Discount, use = 'complete.obs')
+cor(data$Sales,data$`Order Quantity`, use = 'complete.obs')
+cor(data$Sales,data$Profit, use = 'complete.obs')
+cor(data$Sales,data$`Shipping Cost`, use = 'complete.obs')
+cor(data$Sales,data$`Product Base Margin`, use = 'complete.obs')
 ```
 
 **Inference : Discount is slightly negative correlated whlie other variables are slightly positive correlated.**
@@ -119,23 +119,23 @@ cor(data$Sales,data$`Product Base Margin`)
 
 ## PROFIT
 ```{r}
-cor(data$Profit,data$Discount)
-cor(data$Profit,data$Sales)
-cor(data$Profit,data$`Shipping Cost`)
+cor(data$Profit,data$Discount, use = 'complete.obs')
+cor(data$Profit,data$Sales, use = 'complete.obs')
+cor(data$Profit,data$`Shipping Cost`, use = 'complete.obs')
 ```
 
-**Inference : Sales and Profit are dependent on each other.**
+**Interpretation:** Correlation quantifies linear association, not causal dependence.
 
 
 ## ORDER QUANTITY
 ```{r}
-cor(data$`Order Quantity`,data$Discount)
-cor(data$`Order Quantity`,data$Profit)
-cor(data$`Order Quantity`,data$Sales)
-cor(data$`Order Quantity`,data$`Shipping Cost`)
+cor(data$`Order Quantity`,data$Discount, use = 'complete.obs')
+cor(data$`Order Quantity`,data$Profit, use = 'complete.obs')
+cor(data$`Order Quantity`,data$Sales, use = 'complete.obs')
+cor(data$`Order Quantity`,data$`Shipping Cost`, use = 'complete.obs')
 ```
 
-**Inference : Profit and Sales are dependent on Order Quantity.**
+**Interpretation:** The reported correlations describe linear association, not causal effects.
 
 
 ## DATA VISUALIZATION
@@ -204,3 +204,19 @@ ggplot(data = data,aes(y = `Shipping Cost`,x = `Order Priority`))+geom_point(col
 **Inference : As per the Order priority the shipping cost also varies, it is highest for critical and lowest for medium.**
 
 
+
+## Multiple-comparison review
+
+```{r}
+tables <- list(CS_OP, CS_PSC, CS_PC, CS_SM, CS_REGION, OP_PC, OP_PCon, OP_PSC, OP_SM, OP_REGION, PC_PCon, PC_PSC, PC_SM, PC_REGION, PCON_PSC, PCON_REGION, PCON_SM, PSC_REGION, PSC_SM, SM_REGION)
+results <- lapply(tables, function(tab) {
+  test <- suppressWarnings(chisq.test(tab))
+  c(p_value = test$p.value, small_expected_fraction = mean(test$expected < 5), min_expected = min(test$expected))
+})
+review <- as.data.frame(do.call(rbind, results))
+review$holm_adjusted_p <- p.adjust(review$p_value, method='holm')
+stopifnot(all(is.finite(review$p_value)), all(review$holm_adjusted_p >= review$p_value))
+print(review)
+```
+
+Treat asymptotic tests with sparse expected cells cautiously. Results are exploratory; no causal inference is made.
