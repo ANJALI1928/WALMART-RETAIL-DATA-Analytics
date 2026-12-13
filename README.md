@@ -1,8 +1,10 @@
-# Walmart retail analytics
+# Walmart Retail Analytics
 
 An exploratory R analysis of retail transactions, examining relationships between sales, profit, order quantity and categorical attributes such as customer segment, product category and region.
 
 The R Markdown source contains descriptive plots, contingency tables, chi-squared association tests and correlation analysis. The updated analysis includes Holm-adjusted p-values and expected-cell-count diagnostics to make the interpretation of multiple comparisons more reliable.
+
+**Contents:** [Files](#files) · [Reproduce](#reproduce)
 
 ## Files
 
